@@ -9,7 +9,7 @@ Handle g_hCookieTP;
 
 #define PLUGIN_NAME        "Thirdperson Toggle"
 #define PLUGIN_AUTHOR      "Kometa, Delfite"
-#define PLUGIN_VERSION     "1.1.0"
+#define PLUGIN_VERSION     "2.0.0"
 #define PLUGIN_URL         "https://github.com/HimeKometa"
 #define PLUGIN_DESCRIPTION "Allows clients to toggle thirdperson without requiring the use of sv_cheats."
 
