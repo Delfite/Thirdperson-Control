@@ -2,10 +2,10 @@
 {
     "ThirdpersonEnabled"
     {
-        "en" "{gold}TP {black}» {deepskyblue}Thirdperson{default} is Enabled!"
+        "en" "[SM] Thirdperson enabled."
     }
-    "FirstpersonEnabled"
+    "ThirdpersonDisabled"
     {
-        "en" "{gold}TP {black}» {deepskyblue}Thirdperson{default} is Disabled!"
+        "en" "[SM] Thirdperson disabled."
     }
 }
