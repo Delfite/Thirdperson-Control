@@ -7,10 +7,10 @@
 bool g_bThirdPerson[MAXPLAYERS + 1];
 Handle g_hCookieTP;
 
-#define PLUGIN_NAME        "Thirdperson Toggle"
-#define PLUGIN_AUTHOR      "Kometa, Delfite"
+#define PLUGIN_NAME        "Thirdperson Control"
+#define PLUGIN_AUTHOR      "Delfite, Kometa"
 #define PLUGIN_VERSION     "2.0.0"
-#define PLUGIN_URL         "https://github.com/HimeKometa"
+#define PLUGIN_URL         "https://github.com/Delfite/Thirdperson-Control"
 #define PLUGIN_DESCRIPTION "Allows clients to toggle thirdperson without requiring the use of sv_cheats."
 
 public Plugin myinfo =
