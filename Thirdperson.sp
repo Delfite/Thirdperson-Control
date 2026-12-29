@@ -1,15 +1,12 @@
-#include <sourcemod>
 #include <sdktools>
-#include <sdkhooks>
 #include <clientprefs>
-#include <tf2>
 
 bool g_bThirdPerson[MAXPLAYERS + 1];
 Handle g_hCookieTP;
 
 #define PLUGIN_NAME        "Thirdperson Control"
 #define PLUGIN_AUTHOR      "Delfite, Kometa"
-#define PLUGIN_VERSION     "2.0.0"
+#define PLUGIN_VERSION     "2.1.0"
 #define PLUGIN_URL         "https://github.com/Delfite/Thirdperson-Control"
 #define PLUGIN_DESCRIPTION "Allows clients to toggle thirdperson without requiring the use of sv_cheats."
 
@@ -28,8 +25,6 @@ public void OnPluginStart()
     RegConsoleCmd("sm_thirdperson", Command_TP);
     RegConsoleCmd("sm_fp", Command_TP);
     RegConsoleCmd("sm_firstperson", Command_TP);
-    RegConsoleCmd("say", Command_Say);
-    RegConsoleCmd("say_team", Command_Say);
 
     HookEvent("player_spawn", Event_PlayerSpawn, EventHookMode_Post);
 
@@ -39,26 +34,24 @@ public void OnPluginStart()
 
     for (int i = 1; i <= MaxClients; i++)
     {
-        if (IsClientInGame(i))
-            LoadThirdPersonState(i);
+        if (IsClientInGame(i) && AreClientCookiesCached(i) && !IsFakeClient(i))
+            OnClientCookiesCached(i);
     }
 }
 
-public void OnClientPutInServer(int client)
+public void OnClientCookiesCached(int client)
 {
+    // PrintToServer("%s", "Client Cookies Cached.");
     g_bThirdPerson[client] = false;
-    SDKHook(client, SDKHook_PostThink, OnPostThink); 
-
     LoadThirdPersonState(client);
 }
 
-public void LoadThirdPersonState(int client)
+void LoadThirdPersonState(int client)
 {
     char sValue[4];
-    
     GetClientCookie(client, g_hCookieTP, sValue, sizeof(sValue));
 
-    if (StrEqual(sValue, "") || !StrEqual(sValue, "1"))
+    if (!StrEqual(sValue, "1"))
         g_bThirdPerson[client] = false;
     else
         g_bThirdPerson[client] = true;
@@ -66,30 +59,10 @@ public void LoadThirdPersonState(int client)
     ApplyView(client);
 }
 
-public void OnClientPostAdminCheck(int client)
+Action Command_TP(int client, int args)
 {
-    ApplyView(client);
-}
-
-public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
-{
-    int client = GetClientOfUserId(GetEventInt(event, "userid"));
-    if (client > 0 && IsClientInGame(client) && g_bThirdPerson[client])
-        ApplyView(client);
-}
-
-public Action ApplyViewTimer(Handle timer, any userid)
-{
-    int client = GetClientOfUserId(userid);
-    if (client > 0 && IsClientInGame(client))
-        ApplyView(client);
-
-    return Plugin_Stop;
-}
-
-public Action Command_TP(int client, int args)
-{
-    if (!IsClientInGame(client)) return Plugin_Handled;
+    if (client == 0)
+        return Plugin_Handled;
 
     if (g_bThirdPerson[client] == true)
     {
@@ -108,33 +81,31 @@ public Action Command_TP(int client, int args)
     return Plugin_Handled;
 }
 
-public Action Command_Say(int client, int args)
-{
-    if (!IsClientInGame(client) || IsFakeClient(client)) return Plugin_Continue;
-
-    char msg[64];
-    GetCmdArgString(msg, sizeof(msg));
-    TrimString(msg);
-
-    if (StrEqual(msg, "!tp", false)) return Command_TP(client, 0);
-    if (StrEqual(msg, "!fp", false)) return Command_TP(client, 0);
-
-    return Plugin_Continue;
-}
-
 void ApplyView(int client)
 {
-    if (!IsClientInGame(client)) return;
+    if (!IsClientInGame(client))
+        return;
 
-    SetVariantInt(g_bThirdPerson[client] ? 1 : 0);
-    AcceptEntityInput(client, "SetForcedTauntCam");
-    SetEntProp(client, Prop_Send, "m_bDrawViewmodel", g_bThirdPerson[client] ? 0 : 1);
+    SetEntProp(client, Prop_Send, "m_nForceTauntCam", g_bThirdPerson[client] ? 1 : 0);
+    // PrintToServer("%s", "View applied.");
 }
 
-public void OnPostThink(int client)
+void NextFrame_ApplyView(int userid)
 {
-    if (!IsClientInGame(client)) return;
+    int client = GetClientOfUserId(userid);
+    if (client == 0)
+        return;
 
-    if (g_bThirdPerson[client])
-        ApplyView(client);
+    if (!IsClientInGame(client))
+        return;
+
+    SetEntProp(client, Prop_Send, "m_nForceTauntCam", g_bThirdPerson[client] ? 1 : 0);
+    // PrintToServer("%s", "NextFrame View applied.");
+}
+
+public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
+{
+    // PrintToServer("%s", "Player spawned.");
+    int userid = GetEventInt(event, "userid");
+    RequestFrame(NextFrame_ApplyView, userid);
 }
